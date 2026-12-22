@@ -1,0 +1,6 @@
+{
+  "appId": "com.blotrade24.app",
+  "appName": "BloTrade24",
+  "webDir": "dist",
+  "bundledWebRuntime": false
+}

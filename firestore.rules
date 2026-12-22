@@ -1,0 +1,79 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return signedIn()
+        && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+
+    function isVip() {
+      return isAdmin()
+        || (signedIn()
+          && exists(/databases/$(database)/documents/profiles/$(request.auth.uid))
+          && get(/databases/$(database)/documents/profiles/$(request.auth.uid)).data.role == "vip"
+          && get(/databases/$(database)/documents/profiles/$(request.auth.uid)).data.vipUntil > request.time);
+    }
+
+    match /admins/{uid} {
+      allow get: if signedIn() && (request.auth.uid == uid || isAdmin());
+      allow list, create, update, delete: if false;
+    }
+
+    match /profiles/{uid} {
+      allow get: if signedIn() && (request.auth.uid == uid || isAdmin());
+      allow list: if isAdmin();
+      allow create: if signedIn()
+        && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(["email", "role", "createdAt"])
+        && request.resource.data.email == request.auth.token.email
+        && request.resource.data.role == "member";
+      allow update: if isAdmin()
+        || (signedIn()
+          && request.auth.uid == uid
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["displayName", "updatedAt"]));
+      allow delete: if isAdmin();
+    }
+
+    match /signals/{signalId} {
+      allow read: if isAdmin() || isVip() || resource.data.type == "free";
+      allow create: if isAdmin()
+        && request.resource.data.type in ["free", "vip"]
+        && request.resource.data.status == "open";
+      allow update: if isAdmin();
+      allow delete: if isAdmin();
+    }
+
+    match /news/{newsId} {
+      allow read: if true;
+      allow create, update, delete: if isAdmin();
+    }
+
+    match /settings/{settingId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /payments/{paymentId} {
+      allow read: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly([
+          "uid", "email", "paymentMethod", "binanceId", "txid", "plan",
+          "amountUsd", "proofPath", "status", "createdAt"
+        ])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.email == request.auth.token.email
+        && request.resource.data.paymentMethod == "Binance Pay"
+        && request.resource.data.plan == "180 يوم"
+        && request.resource.data.amountUsd == 33
+        && request.resource.data.status == "pending"
+        && request.resource.data.proofPath.matches("payment-proofs/" + request.auth.uid + "/.*")
+        && request.resource.data.createdAt == request.time;
+      allow update: if isAdmin();
+      allow delete: if isAdmin();
+    }
+  }
+}
