@@ -98,7 +98,7 @@
 <script src="./firebase-config.js"></script>
 <script>
 const DB="blotrade24.v1";
-const firebaseConfig=window.BLOTRADE_FIREBASE_CONFIG;
+const firebaseConfig=window.BLOTRADE_FIREBASE_CONFIG||{};
 const CLOUD_CONFIGURED=!!firebaseConfig.projectId;
 const initial={users:[],current:null,word:"لا تخاطر بأكثر مما تستطيع تحمّل خسارته، والتزم بخطة واضحة.",signals:[{symbol:"BTC/USDT",type:"free",side:"BUY",entry:"—",targets:"تُضاف من المدير",stop:"—",notes:"مثال توضيحي — ليست توصية تداول فعلية",status:"open"},{symbol:"ETH/USDT",type:"vip",side:"SELL",entry:"—",targets:"VIP",stop:"—",notes:"نموذج توصية VIP",status:"open"}],news:[{title:"تنبيه السوق",body:"تابع بيانات السيولة والمخاطر قبل فتح أي صفقة."}],payments:[]};
 let state=CLOUD_CONFIGURED?{...initial,current:null,users:[],signals:[],news:[],payments:[]}:JSON.parse(localStorage.getItem(DB)||"null")||initial;

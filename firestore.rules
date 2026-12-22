@@ -67,6 +67,8 @@ service cloud.firestore {
         && request.resource.data.uid == request.auth.uid
         && request.resource.data.email == request.auth.token.email
         && request.resource.data.paymentMethod == "Binance Pay"
+        && request.resource.data.binanceId.matches("[0-9]+")
+        && request.resource.data.txid.size() > 0
         && request.resource.data.plan == "180 يوم"
         && request.resource.data.amountUsd == 33
         && request.resource.data.status == "pending"

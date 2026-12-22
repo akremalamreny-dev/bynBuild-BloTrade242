@@ -11,7 +11,7 @@
 
 ## النشر على GitHub Pages
 
-بعد رفع ملفات الواجهة إلى المستودع، فعّل **Settings → Pages → Deploy from a branch → main → /(root)**. سيكون الرابط بالشكل `https://akremalamreny-dev.github.io/اسم-المستودع/`. لا يمكن جعل رابط GitHub Pages هو رابط المعاينة المؤقت القديم.
+في المستودع `bynBuild-BloTrade242`، فعّل **Settings → Pages → Build and deployment → Source: GitHub Actions**. سير العمل سيبني الموقع وينشره عند كل تحديث لفرع `main`. الرابط المتوقع هو `https://akremalamreny-dev.github.io/bynBuild-BloTrade242/`. لا يمكن جعل رابط GitHub Pages هو رابط المعاينة المؤقت القديم.
 
 ملف `firebase-config.js` يحتوي إعدادات الويب العامة. وجود هذه القيم في المتصفح لا يفعّل الخدمات تلقائياً ولا يمنح صلاحيات المدير.
 
@@ -28,7 +28,7 @@
 
 1. افتح GitHub Pages وأنشئ حساباً بالبريد الذي تملكه.
 2. من **حسابي** انسخ `UID` الظاهر بعد الدخول.
-3. في **Firestore → Data** أنشئ مجموعة `admins` ثم مستنداً معرّفه UID نفسه. أضف `enabled` بقيمة boolean تساوي `true`.
+3. في **Firestore → Data** أنشئ مجموعة `admins` ثم مستنداً معرّفه UID نفسه. لا يلزم إضافة حقول.
 4. سجّل الخروج ثم الدخول مجدداً. لا تنشئ مستند المدير للمستخدمين الآخرين.
 
 قواعد الوصول موجودة في `firestore.rules` و`storage.rules`. إعدادات الويب عامة بطبيعتها؛ الأمان يعتمد على قواعد Firebase لا على إخفاء مفتاح الويب. بيانات المعاينة القديمة في `localStorage` لا تنتقل تلقائياً إلى Firestore. لا تشارك كلمة مرور Google أو مفاتيح Service Account.
