@@ -42,7 +42,7 @@
   <section id="page-signals" class="hidden"><div class="section-head"><h2>التوصيات</h2><div class="tabs"><button class="tab active" onclick="filterSignals('all',this)">الكل</button><button class="tab" onclick="filterSignals('free',this)">مجانية</button><button class="tab" onclick="filterSignals('vip',this)">VIP</button><button class="tab" onclick="filterSignals('done',this)">مكتملة</button></div></div><div id="signalsList"></div></section>
   <section id="page-market" class="hidden"><div class="hero"><h1>السوق والأخبار</h1><p>تابع الأسعار والأخبار وتحقق من المعلومات من مصادر موثوقة.</p></div><div class="section"><h2>الأخبار</h2><div id="newsList" class="grid"></div></div><div class="section card"><h2>حكم العملات وقناعتها</h2><p class="muted" style="line-height:1.9">الحكم والقناعة يخضعان لطبيعة المشروع وآليته؛ الرجوع إلى مرجع موثوق وفحص المشروع بنفسك ضروريان.</p></div></section>
   <section id="page-account" class="hidden">
-    <div class="auth card"><h2>حساب العضو</h2><p class="muted">إنشاء حساب أو تسجيل الدخول.</p><div class="field"><label>البريد الإلكتروني</label><input id="email" type="email" autocomplete="email"></div><div class="field"><label>كلمة المرور</label><input id="password" type="password" autocomplete="current-password"></div><div class="actions"><button onclick="register()">إنشاء حساب</button><button class="secondary" onclick="login()">تسجيل الدخول</button></div><p id="authMessage" class="muted"></p><p id="accountUid" class="muted" dir="ltr"></p></div>
+    <div class="auth card"><h2>حساب العضو</h2><p class="muted">إنشاء حساب أو تسجيل الدخول.</p><div class="field"><label>البريد الإلكتروني</label><input id="email" type="email" autocomplete="email"></div><div class="field"><label>كلمة المرور</label><input id="password" type="password" autocomplete="current-password"></div><div class="actions"><button onclick="register()">إنشاء حساب</button><button class="secondary" onclick="login()">تسجيل الدخول</button><button id="verifyAdminBtn" class="secondary hidden" onclick="sendAdminVerification()">إرسال رسالة التحقق</button><button id="refreshAdminBtn" class="secondary hidden" onclick="refreshAdminVerification()">تم التحقق؟ حدّث الحالة</button></div><p id="authMessage" class="muted"></p><p id="accountUid" class="muted" dir="ltr"></p></div>
     <div class="payment-page section">
       <div class="payment-back"><button class="secondary" onclick="showPage('home')">→ رجوع</button></div>
       <div class="payment-card">
@@ -78,7 +78,7 @@
     <div class="hero"><h1>لوحة المدير</h1><p>إدارة التوصيات والأخبار وكلمة اليوم والأعضاء وطلبات Binance Pay.</p></div>
     <div id="adminGate" class="card">
       <h2>الدخول للوحة الإدارة</h2>
-      <p class="muted">سجّل الدخول بالبريد الذي أنشأت به حساب Firebase. لتعيين حسابك مديراً، أضف مستنداً في Firestore ضمن <code>admins</code> واجعل معرّف المستند هو UID الظاهر في صفحة حسابي.</p>
+      <p class="muted">سجّل الدخول بالحساب الموثّق <span dir="ltr">admin@blotrade24.com</span> لفتح لوحة الإدارة تلقائياً.</p>
       <div class="actions"><button class="secondary" onclick="showPage('account')">تسجيل الدخول أو إنشاء حساب</button></div>
     </div>
     <div id="adminPanel" class="hidden">
@@ -98,6 +98,7 @@
 <script src="./firebase-config.js"></script>
 <script>
 const DB="blotrade24.v1";
+const ADMIN_EMAIL="admin@blotrade24.com";
 const firebaseConfig=window.BLOTRADE_FIREBASE_CONFIG||{};
 const CLOUD_CONFIGURED=!!firebaseConfig.projectId;
 const initial={users:[],current:null,word:"لا تخاطر بأكثر مما تستطيع تحمّل خسارته، والتزم بخطة واضحة.",signals:[{symbol:"BTC/USDT",type:"free",side:"BUY",entry:"—",targets:"تُضاف من المدير",stop:"—",notes:"مثال توضيحي — ليست توصية تداول فعلية",status:"open"},{symbol:"ETH/USDT",type:"vip",side:"SELL",entry:"—",targets:"VIP",stop:"—",notes:"نموذج توصية VIP",status:"open"}],news:[{title:"تنبيه السوق",body:"تابع بيانات السيولة والمخاطر قبل فتح أي صفقة."}],payments:[]};
@@ -108,7 +109,7 @@ function escapeHtml(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;",
 function showPage(page){document.querySelectorAll("main section[id^=page-]").forEach(x=>x.classList.add("hidden"));document.getElementById("page-"+page)?.classList.remove("hidden");document.querySelectorAll(".mobile-nav button").forEach(x=>x.classList.toggle("active",x.id==="nav-"+page));if(page==="admin")refreshAdmin();window.scrollTo({top:0,behavior:"smooth"})}
 function isAdmin(){return state.current?.role==="admin"}
 function isVIP(){return isAdmin()||state.current?.role==="vip"&&(state.current.vipUntil===null||state.current.vipUntil>Date.now())}
-function setSessionUI(){const u=state.current;document.getElementById("userLabel").textContent=u?u.email:"زائر";document.getElementById("loginHeader").classList.toggle("hidden",!!u);document.getElementById("logoutBtn").classList.toggle("hidden",!u);document.getElementById("accountUid").textContent=u?.uid?"UID: "+u.uid:""}
+function setSessionUI(){const u=state.current;document.getElementById("userLabel").textContent=u?u.email:"زائر";document.getElementById("loginHeader").classList.toggle("hidden",!!u);document.getElementById("logoutBtn").classList.toggle("hidden",!u);document.getElementById("accountUid").textContent=u?.uid?"UID: "+u.uid:"";document.getElementById("verifyAdminBtn").classList.toggle("hidden",!u||u.email!==ADMIN_EMAIL||u.emailVerified);document.getElementById("refreshAdminBtn").classList.toggle("hidden",!u||u.email!==ADMIN_EMAIL||u.emailVerified)}
 function timestampMillis(value){return typeof value?.toMillis==="function"?value.toMillis():typeof value==="number"?value:Date.parse(value)||0}
 function newestFirst(items){return items.sort((a,b)=>timestampMillis(b.createdAt)-timestampMillis(a.createdAt))}
 function signalCard(s){const vip=s.type==="vip",done=s.status==="done";return `<article class="card signal"><div class="signal-top"><span class="pill ${vip?"vip":""} ${done?"done":""}">${done?"مكتملة":vip?"VIP":"مجانية"}</span><span class="muted">${escapeHtml(s.symbol||"")}</span></div><h3>${escapeHtml(s.side||"")} · ${escapeHtml(s.symbol||"")}</h3><p>${escapeHtml(s.notes||"")}</p><div class="signal-data"><span>الدخول: ${escapeHtml(s.entry||"—")}</span><span>الأهداف: ${escapeHtml(s.targets||"—")}</span><span>وقف الخسارة: ${escapeHtml(s.stop||"—")}</span></div></article>`}
@@ -131,13 +132,15 @@ async function initFirebase(){
     authSdk.onAuthStateChanged(auth,async user=>{
       try{
         if(user){
+          const email=(user.email||"").trim().toLowerCase();
           const profileRef=firestoreSdk.doc(db,"profiles",user.uid);
           let profileSnap=await firestoreSdk.getDoc(profileRef);
           if(!profileSnap.exists()){await firestoreSdk.setDoc(profileRef,{email:user.email||"",role:"member",createdAt:firestoreSdk.serverTimestamp()});profileSnap=await firestoreSdk.getDoc(profileRef)}
           const adminSnap=await firestoreSdk.getDoc(firestoreSdk.doc(db,"admins",user.uid));
           const profile=profileSnap.data()||{},until=timestampMillis(profile.vipUntil);
-          const role=adminSnap.exists()?"admin":profile.role==="vip"&&until>Date.now()?"vip":"member";
-          state.current={uid:user.uid,email:user.email||"",role,vipUntil:until||null};
+          const role=(email===ADMIN_EMAIL&&user.emailVerified)||adminSnap.exists()?"admin":profile.role==="vip"&&until>Date.now()?"vip":"member";
+          state.current={uid:user.uid,email, emailVerified:user.emailVerified,role,vipUntil:until||null};
+          if(email===ADMIN_EMAIL&&!user.emailVerified)document.getElementById("authMessage").textContent="تحقق من البريد الإلكتروني لتفعيل صلاحية المدير.";
         }else{state.current=null;state.users=[];state.payments=[]}
         setSessionUI();await loadCloudData();renderAll();refreshAdmin();
       }catch(error){document.getElementById("authMessage").textContent=cloudErrorMessage(error);setSessionUI();refreshAdmin()}
@@ -174,10 +177,12 @@ async function loadCloudData(){
 async function register(){
   const email=document.getElementById("email").value.trim().toLowerCase(),password=document.getElementById("password").value;
   if(!email||password.length<6){document.getElementById("authMessage").textContent="أدخل بريداً صالحاً وكلمة مرور من 6 أحرف على الأقل.";return}
-  if(CLOUD_CONFIGURED&&fb){try{await fb.createUserWithEmailAndPassword(fb.auth,email,password);document.getElementById("authMessage").textContent="تم إنشاء حساب Firebase.";return}catch(error){document.getElementById("authMessage").textContent=cloudErrorMessage(error);return}}
+  if(CLOUD_CONFIGURED&&fb){try{const credential=await fb.createUserWithEmailAndPassword(fb.auth,email,password);if(email===ADMIN_EMAIL){await fb.sendEmailVerification(credential.user);document.getElementById("authMessage").textContent="تم إنشاء الحساب. تحقق من بريدك الإلكتروني لتفعيل صلاحية المدير."}else document.getElementById("authMessage").textContent="تم إنشاء حساب Firebase.";return}catch(error){document.getElementById("authMessage").textContent=cloudErrorMessage(error);return}}
   if(state.users.some(u=>u.email===email)){document.getElementById("authMessage").textContent="البريد مسجل مسبقاً.";return}
   const user={email,password,role:"member"};state.users.push(user);state.current={email,role:"member"};save();setSessionUI();renderAll();document.getElementById("authMessage").textContent="تم إنشاء الحساب التجريبي.";
 }
+async function sendAdminVerification(){try{const user=fb?.auth.currentUser;if(!user||user.email?.trim().toLowerCase()!==ADMIN_EMAIL){document.getElementById("authMessage").textContent="سجّل الدخول بحساب المدير أولاً.";return}await fb.sendEmailVerification(user);document.getElementById("authMessage").textContent="تم إرسال رسالة التحقق إلى بريد المدير."}catch(error){document.getElementById("authMessage").textContent=cloudErrorMessage(error)}}
+async function refreshAdminVerification(){try{const user=fb?.auth.currentUser;if(!user)return;await fb.reload(user);await user.getIdToken(true);location.reload()}catch(error){document.getElementById("authMessage").textContent=cloudErrorMessage(error)}}
 async function login(){
   const email=document.getElementById("email").value.trim().toLowerCase(),password=document.getElementById("password").value;
   if(CLOUD_CONFIGURED){if(!fb){document.getElementById("authMessage").textContent="Firebase لم يكتمل تحميله؛ تحقق من اتصال الإنترنت.";return}try{await fb.signInWithEmailAndPassword(fb.auth,email,password);document.getElementById("authMessage").textContent="تم تسجيل الدخول.";return}catch(error){document.getElementById("authMessage").textContent=cloudErrorMessage(error);return}}
