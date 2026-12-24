@@ -138,9 +138,9 @@ async function initFirebase(){
           if(!profileSnap.exists()){await firestoreSdk.setDoc(profileRef,{email:user.email||"",role:"member",createdAt:firestoreSdk.serverTimestamp()});profileSnap=await firestoreSdk.getDoc(profileRef)}
           const adminSnap=await firestoreSdk.getDoc(firestoreSdk.doc(db,"admins",user.uid));
           const profile=profileSnap.data()||{},until=timestampMillis(profile.vipUntil);
-          const role=(email===ADMIN_EMAIL&&user.emailVerified)||adminSnap.exists()?"admin":profile.role==="vip"&&until>Date.now()?"vip":"member";
-          state.current={uid:user.uid,email, emailVerified:user.emailVerified,role,vipUntil:until||null};
-          if(email===ADMIN_EMAIL&&!user.emailVerified)document.getElementById("authMessage").textContent="تحقق من البريد الإلكتروني لتفعيل صلاحية المدير.";
+          const role=(email===ADMIN_EMAIL&&user.uid)||adminSnap.exists()?"admin":profile.role==="vip"&&until>Date.now()?"vip":"member";
+          state.current={uid:user.uid,email, emailVerified:user.uid,role,vipUntil:until||null};
+          if(email===ADMIN_EMAIL&&!user.uid)document.getElementById("authMessage").textContent="تحقق من البريد الإلكتروني لتفعيل صلاحية المدير.";
         }else{state.current=null;state.users=[];state.payments=[]}
         setSessionUI();await loadCloudData();renderAll();refreshAdmin();
       }catch(error){document.getElementById("authMessage").textContent=cloudErrorMessage(error);setSessionUI();refreshAdmin()}
