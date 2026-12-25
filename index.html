@@ -263,3 +263,21 @@ if("serviceWorker" in navigator)navigator.serviceWorker.register("./sw.js",{upda
 </script>
 </body>
 </html>
+<!-- TradingView XAUUSD Live Chart -->
+<div class="tradingview-widget-container" style="height:500px;width:100%">
+  <div class="tradingview-widget-container__widget" style="height:100%;width:100%"></div>
+  <script type="text/javascript" src="https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js" async>
+  {
+    "autosize": true,
+    "symbol": "OANDA:XAUUSD",
+    "interval": "15",
+    "timezone": "Asia/Aden",
+    "theme": "dark",
+    "style": "1",
+    "locale": "ar",
+    "allow_symbol_change": false,
+    "calendar": false,
+    "support_host": "https://www.tradingview.com"
+  }
+  </script>
+</div>
