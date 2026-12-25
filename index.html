@@ -281,3 +281,14 @@ if("serviceWorker" in navigator)navigator.serviceWorker.register("./sw.js",{upda
   }
   </script>
 </div>
+<script>
+async function goldPrice(){
+  try{
+    const r = await fetch('https://api.gold-api.com/price/XAU');
+    const d = await r.json();
+    document.getElementById('PAXGUSDT').textContent = '$' + Number(d.price).toFixed(2);
+  }catch(e){}
+}
+goldPrice();
+setInterval(goldPrice, 3000);
+</script>
