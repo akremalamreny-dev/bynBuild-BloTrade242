@@ -269,7 +269,82 @@ setSessionUI();renderAll();loadPrices();setInterval(loadPrices,15000);
 if(CLOUD_CONFIGURED){document.getElementById("authMessage").textContent="جارٍ الاتصال بـ Firebase...";initFirebase()}
 if("serviceWorker" in navigator)navigator.serviceWorker.register("./sw.js",{updateViaCache:"none"}).then(registration=>registration.update()).catch(error=>console.error("Service worker registration failed",error));
 </script>
-</body>
+</body><script>
+let siteSettings={breakingOn:false,breakingText:"",contactOn:false,contactLink:"",fee:33,days:180,payId:"1014524733"};
+
+const bar=document.createElement("div");
+bar.id="breakingBar";
+bar.style.cssText="display:none;background:#7f1d1d;color:#fff;padding:10px 14px;text-align:center;font-weight:800;line-height:1.7";
+document.querySelector("header").after(bar);
+
+const contactBox=document.createElement("div");
+contactBox.id="contactBox";
+contactBox.style.cssText="display:none;text-align:center;margin:14px 0";
+contactBox.innerHTML='<div class="muted" style="margin-bottom:8px">للتواصل مع الإدارة</div><a id="contactBtn" target="_blank" style="display:inline-block;background:#10b981;color:#fff;padding:12px 26px;border-radius:12px;font-weight:800;text-decoration:none">تواصل الآن</a>';
+document.querySelector(".hero").after(contactBox);
+
+const adminCard=document.createElement("div");
+adminCard.className="section card";
+adminCard.innerHTML=`
+<h2>إعدادات الموقع</h2>
+<div class="field"><label>نص الأخبار العاجلة</label><textarea id="setBreaking"></textarea></div>
+<label><input type="checkbox" id="setBreakingOn"> تفعيل الأخبار العاجلة</label>
+<div class="field"><label>رابط التواصل: واتساب أو تلجرام أو رقم</label><input id="setContact" placeholder="https://t.me/... أو 9677..."></div>
+<label><input type="checkbox" id="setContactOn"> تفعيل زر التواصل مع الإدارة</label>
+<div class="field"><label>الرسوم بالدولار</label><input id="setFee" type="number"></div>
+<div class="field"><label>مدة الاشتراك بالأيام</label><input id="setDays" type="number"></div>
+<div class="field"><label>Binance Pay ID</label><input id="setPayId"></div>
+<div class="actions"><button onclick="saveSiteSettings()">حفظ الإعدادات</button></div>
+<p id="setMsg" class="muted"></p>`;
+document.getElementById("adminPanel").appendChild(adminCard);
+
+function applySettings(){
+  bar.style.display=siteSettings.breakingOn&&siteSettings.breakingText?"block":"none";
+  bar.textContent="🚨 أخبار عاجلة: "+siteSettings.breakingText;
+  let link=(siteSettings.contactLink||"").trim();
+  if(/^[0-9+ ]+$/.test(link))link="https://wa.me/"+link.replace(/[^0-9]/g,"");
+  contactBox.style.display=siteSettings.contactOn&&link?"block":"none";
+  document.getElementById("contactBtn").href=link;
+  document.querySelector(".amount-value").textContent="$"+siteSettings.fee;
+  document.querySelector(".plan-chip").textContent="🗓️ اشتراك "+siteSettings.days+" يوم";
+  document.getElementById("binancePayId").textContent=siteSettings.payId;
+  document.getElementById("setBreaking").value=siteSettings.breakingText||"";
+  document.getElementById("setBreakingOn").checked=!!siteSettings.breakingOn;
+  document.getElementById("setContact").value=siteSettings.contactLink||"";
+  document.getElementById("setContactOn").checked=!!siteSettings.contactOn;
+  document.getElementById("setFee").value=siteSettings.fee;
+  document.getElementById("setDays").value=siteSettings.days;
+  document.getElementById("setPayId").value=siteSettings.payId;
+}
+async function loadSiteSettings(){
+  if(!fb)return setTimeout(loadSiteSettings,1000);
+  try{
+    const snap=await fb.getDoc(fb.doc(fb.db,"settings","site"));
+    if(snap.exists())siteSettings={...siteSettings,...snap.data()};
+  }catch(e){console.error(e)}
+  applySettings();
+}
+async function saveSiteSettings(){
+  if(!isAdmin())return alert("صلاحية المدير مطلوبة.");
+  siteSettings={
+    breakingText:document.getElementById("setBreaking").value.trim(),
+    breakingOn:document.getElementById("setBreakingOn").checked,
+    contactLink:document.getElementById("setContact").value.trim(),
+    contactOn:document.getElementById("setContactOn").checked,
+    fee:Number(document.getElementById("setFee").value)||33,
+    days:Number(document.getElementById("setDays").value)||180,
+    payId:document.getElementById("setPayId").value.trim()
+  };
+  try{
+    await fb.setDoc(fb.doc(fb.db,"settings","site"),siteSettings);
+    applySettings();
+    document.getElementById("setMsg").textContent="تم الحفظ، وظهر بالموقع.";
+  }catch(e){
+    document.getElementById("setMsg").textContent="ما انحفظ: "+e.message;
+  }
+}
+loadSiteSettings();
+</script>
 </html>
 <!-- TradingView XAUUSD Live Chart -->
 <div class="tradingview-widget-container" style="height:500px;width:100%">
