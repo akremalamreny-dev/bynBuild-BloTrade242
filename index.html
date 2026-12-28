@@ -380,7 +380,7 @@ if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('./sw.js');
 }
 </script>
-</body<script>
+</body> <script>
 let livePrices={};
 function firstNum(t){const m=String(t||"").replace(/,/g,"").match(/[0-9]*\.?[0-9]+/);return m?Number(m[0]):null}
 function priceKey(s){let k=String(s.symbol||"").toUpperCase().replace(/[^A-Z0-9]/g,"");if(k.includes("XAU")||k.includes("GOLD"))return"PAXGUSDT";if(!k.endsWith("USDT"))k+="USDT";return k}
@@ -389,5 +389,5 @@ signalCard=function(s){const vip=s.type==="vip",done=isDone(s);return `<article 
 renderSignals=function(filter="all"){const list=filter==="all"?visibleSignals():visibleSignals().filter(s=>filter==="done"?isDone(s):s.type===filter&&!isDone(s));document.getElementById("signalsList").innerHTML=list.map(signalCard).join("")||'<div class="card empty">لا توجد توصيات متاحة حالياً.</div>'};
 async function loadLivePrices(){const symbols=[...new Set(state.signals.map(priceKey).filter(k=>k.length>4))];if(!symbols.length)return;try{const r=await fetch("https://api.binance.com/api/v3/ticker/price?symbols="+encodeURIComponent(JSON.stringify(symbols)));const data=await r.json();data.forEach(x=>livePrices[x.symbol]=Number(x.price));renderAll()}catch(e){}}
 loadLivePrices();setInterval(loadLivePrices,15000);
-  </script>>
+  </script>
 </html>
