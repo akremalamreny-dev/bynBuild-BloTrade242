@@ -382,7 +382,7 @@ if ('serviceWorker' in navigator) {
 </script>
 </body> <script>
 let livePrices={};
-function firstNum(t){const m=String(t||"").replace(/,/g,"").match(/[0-9]*\.?[0-9]+/);return m?Number(m[0]):null}
+function firstNum(t){const c=String(t||"").replace(/tp\s*\d+/gi,"").replace(/,/g,"");const m=c.match(/[0-9]*\.?[0-9]+/);return m?Number(m[0]):null}
 function priceKey(s){let k=String(s.symbol||"").toUpperCase().replace(/[^A-Z0-9]/g,"");if(k.includes("XAU")||k.includes("GOLD"))return"PAXGUSDT";if(!k.endsWith("USDT"))k+="USDT";return k}
 function isDone(s){if(s.status==="done")return true;const p=livePrices[priceKey(s)],t=firstNum(s.targets);if(!p||!t)return false;return String(s.side).toUpperCase()==="SELL"?p<=t:p>=t}
 signalCard=function(s){const vip=s.type==="vip",done=isDone(s);return `<article class="card signal"><div class="signal-top"><span class="pill ${vip?"vip":""} ${done?"done":""}">${done?"مكتملة ✅":vip?"VIP":"مجانية"}</span><span class="muted">${escapeHtml(s.symbol||"")}</span></div><h3>${escapeHtml(s.side||"")} · ${escapeHtml(s.symbol||"")}</h3><p>${escapeHtml(s.notes||"")}</p><div class="signal-data"><span>الدخول: ${escapeHtml(s.entry||"—")}</span><span>الأهداف: ${escapeHtml(s.targets||"—")}</span><span>وقف الخسارة: ${escapeHtml(s.stop||"—")}</span></div></article>`};
