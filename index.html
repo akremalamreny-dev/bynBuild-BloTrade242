@@ -367,11 +367,12 @@ loadSiteSettings();
 <script>
 async function goldPrice(){
   try{const r=await fetch('https://api.gold-api.com/price/XAU?t='+Date.now(),{cache:'no-store'});
+    const d=await r.json();  
     document.getElementById('XAUUSD').textContent = '$' + Number(d.price).toFixed(2);
   }catch(e){}
 }
 goldPrice();
-setInterval(goldPrice, 3000);
+setInterval(goldPrice, 1000);
 </script>
 <script>
 if ('serviceWorker' in navigator) {
