@@ -369,7 +369,7 @@ async function goldPrice(){
   try{
     const r = await fetch('https://api.gold-api.com/price/XAU');
     const d = await r.json();
-    document.getElementById('PAXGUSDT').textContent = '$' + Number(d.price).toFixed(2);
+    document.getElementById('XAUUSD').textContent = '$' + Number(d.price).toFixed(2);
   }catch(e){}
 }
 goldPrice();
