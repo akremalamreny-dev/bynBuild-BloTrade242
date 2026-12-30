@@ -366,9 +366,7 @@ loadSiteSettings();
 </div>
 <script>
 async function goldPrice(){
-  try{
-    const r = await fetch('https://api.const r=await fetch('https://api.gold-api.com/price/XAU?t='+Date.now(),{cache:'no-store'});.com/price/XAU');
-    const d = await r.json();
+  try{const r=await fetch('https://api.gold-api.com/price/XAU?t='+Date.now(),{cache:'no-store'});
     document.getElementById('XAUUSD').textContent = '$' + Number(d.price).toFixed(2);
   }catch(e){}
 }
