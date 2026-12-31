@@ -397,7 +397,7 @@ async function loadLivePrices(){
       livePrices[k]=Number(d.price);
     }catch(e){}
   }));
-  if(livePrices.PAXGUSDT)document.getElementById("XAUUSD").textContent="$"+livePrices.PAXGUSDT.toFixed(2);
+  if(livePrices..getElementById("XAUUSD").textContent="$"+livePrices.PAXGUSDT.toFixed(2);
   renderAll();
 }
 loadLivePrices();setInterval(loadLivePrices,3000);
