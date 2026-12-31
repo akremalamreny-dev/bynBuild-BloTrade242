@@ -380,14 +380,26 @@ if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('./sw.js');
 }
 </script>
-</body> <script>
+<script>
 let livePrices={};
 function firstNum(t){const c=String(t||"").replace(/tp\s*\d+/gi,"").replace(/,/g,"");const m=c.match(/[0-9]*\.?[0-9]+/);return m?Number(m[0]):null}
-function priceKey(s){let k=String(s.symbol||"").toUpperCase().replace(/[^A-Z0-9]/g,"");if(k.includes("XAU")||k.includes("GOLD"))return"PAXGUSDT";if(!k.endsWith("USDT"))k+="USDT";return k}
+function priceKey(s){let k=String(s.symbol||"").toUpperCase().replace(/[^A-Z0-9]/g,"");if(k.includes("XAU")||k.includes("GOLD")||k.includes("PAXG"))return"PAXGUSDT";if(!k.endsWith("USDT"))k+="USDT";return k}
 function isDone(s){if(s.status==="done")return true;const p=livePrices[priceKey(s)],t=firstNum(s.targets);if(!p||!t)return false;return String(s.side).toUpperCase()==="SELL"?p<=t:p>=t}
 signalCard=function(s){const vip=s.type==="vip",done=isDone(s);return `<article class="card signal"><div class="signal-top"><span class="pill ${vip?"vip":""} ${done?"done":""}">${done?"مكتملة ✅":vip?"VIP":"مجانية"}</span><span class="muted">${escapeHtml(s.symbol||"")}</span></div><h3>${escapeHtml(s.side||"")} · ${escapeHtml(s.symbol||"")}</h3><p>${escapeHtml(s.notes||"")}</p><div class="signal-data"><span>الدخول: ${escapeHtml(s.entry||"—")}</span><span>الأهداف: ${escapeHtml(s.targets||"—")}</span><span>وقف الخسارة: ${escapeHtml(s.stop||"—")}</span></div></article>`};
 renderSignals=function(filter="all"){const list=filter==="all"?visibleSignals():visibleSignals().filter(s=>filter==="done"?isDone(s):s.type===filter&&!isDone(s));document.getElementById("signalsList").innerHTML=list.map(signalCard).join("")||'<div class="card empty">لا توجد توصيات متاحة حالياً.</div>'};
-async function loadLivePrices(){const symbols=[...new Set(state.signals.map(priceKey).filter(k=>k.length>4))];if(!symbols.length)return;try{const r=await fetch("https://data-api.binance.vision/api/v3/ticker/price?symbols="+encodeURIComponent(JSON.stringify(symbols)));const data=await r.json();data.forEach(x=>livePrices[x.symbol]=Number(x.price));renderAll()}catch(e){}}
-loadLivePrices();setInterval(loadLivePrices,1000);
-
+async function loadLivePrices(){
+  const symbols=[...new Set(state.signals.map(priceKey).filter(k=>k.length>4))];
+  await Promise.all(symbols.map(async k=>{
+    try{
+      const r=await fetch("https://data-api.binance.vision/api/v3/ticker/price?symbol="+k);
+      if(!r.ok)return;
+      const d=await r.json();
+      livePrices[k]=Number(d.price);
+    }catch(e){}
+  }));
+  if(livePrices.PAXGUSDT)document.getElementById("XAUUSD").textContent="$"+livePrices.PAXGUSDT.toFixed(2);
+  renderAll();
+}
+loadLivePrices();setInterval(loadLivePrices,3000);
+</script>
 </html>
